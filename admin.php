@@ -65,29 +65,11 @@ $users = $db->query("SELECT username, role FROM users ORDER BY username");
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>使用者管理</title>
-    <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; background: #f9fafb; color: #1f2937; }
-        h1 { font-size: 1.8rem; }
-        .alert { padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
-        .alert-success { background: #d4edda; color: #155724; }
-        .alert-danger { background: #fee2e2; color: #991b1b; }
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-        th, td { padding: 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
-        th { background: #f3f4f6; }
-        tr:last-child td { border-bottom: none; }
-        form.inline { display: inline-block; margin-right: 0.5rem; }
-        button, .btn { padding: 0.4rem 0.8rem; border: 1px solid #d1d5db; background: white; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
-        .btn-danger { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
-        .btn-primary { background: #3b82f6; color: white; border: none; }
-        select { padding: 0.3rem; border-radius: 4px; border: 1px solid #d1d5db; }
-        .section { background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-        .flex { display: flex; gap: 0.5rem; align-items: center; }
-        .flex input { flex: 1; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; }
-        .warning { color: #d97706; font-weight: bold; }
-    </style>
+    <link rel="stylesheet" href="assets/theme.css?v=2">
 </head>
-<body>
+<body class="admin-page">
     <div style="display:flex; justify-content:space-between; align-items:center;">
         <h1>👥 使用者管理</h1>
         <a href="index.php">← 回到知識庫</a>
@@ -109,7 +91,7 @@ $users = $db->query("SELECT username, role FROM users ORDER BY username");
 
     <div class="section">
         <h2>現有使用者</h2>
-        <table>
+        <div class="table-scroll"><table>
             <tr><th>帳號</th><th>角色</th><th>變更角色</th><th>操作</th></tr>
             <?php while ($row = $users->fetchArray(SQLITE3_ASSOC)): ?>
                 <tr>
@@ -135,7 +117,7 @@ $users = $db->query("SELECT username, role FROM users ORDER BY username");
                     </td>
                 </tr>
             <?php endwhile; ?>
-        </table>
+        </table></div>
     </div>
 </body>
 </html>

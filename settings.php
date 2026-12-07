@@ -34,18 +34,10 @@ $config = getConfig();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>API 設定</title>
-    <style>
-        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; }
-        label { display: block; margin-top: 1rem; font-weight: bold; }
-        input, select { width: 100%; padding: 0.5rem; margin-top: 0.25rem; }
-        .alert { padding: 0.75rem; margin-bottom: 1rem; border-radius: 4px; }
-        .alert-success { background: #d4edda; color: #155724; }
-        .alert-danger { background: #f8d7da; color: #721c24; }
-        button { margin-top: 1.5rem; padding: 0.75rem 1.5rem; cursor: pointer; }
-    </style>
+    <link rel="stylesheet" href="assets/theme.css?v=2">
 </head>
-<body>
-    <h1>本地模型 API 設定</h1>
+<body class="settings-page">
+    <div class="eyebrow">MODEL SETTINGS</div><h1>本地模型 API 設定</h1>
     <?= $message ?>
     <form method="post">
         <label>API 網址 (OpenAI 相容)</label>

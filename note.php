@@ -24,415 +24,45 @@ $urls = $fm->getUrls($note);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($note) ?> - 筆記</title>
     <script src="lib/marked.min.js"></script>
-    <style>
-        :root {
-            --primary: #4f6ef7;
-            --primary-hover: #3b55e6;
-            --surface: #ffffff;
-            --bg: #f4f6fb;
-            --text: #1a202c;
-            --text-secondary: #5a6978;
-            --border: #e2e8f0;
-            --radius: 12px;
-            --shadow: 0 4px 12px rgba(0,0,0,0.06);
-            --transition: 0.2s ease;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-        .app-container {
-            display: flex;
-            height: 100vh;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0.5rem;
-            gap: 0.5rem;
-        }
-
-        /* 手機切換按鈕（桌面隱藏） */
-        .mobile-tool-toggle {
-            display: none;
-            position: fixed;
-            bottom: 1.5rem;
-            right: 1.5rem;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: white;
-            border: none;
-            font-size: 1.4rem;
-            box-shadow: 0 4px 16px rgba(79,110,247,0.35);
-            z-index: 999;
-            cursor: pointer;
-            transition: all var(--transition);
-            align-items: center;
-            justify-content: center;
-        }
-        .mobile-tool-toggle:active { transform: scale(0.95); }
-
-        /* === 左側工具欄 === */
-        .sidebar {
-            width: 35%;
-            min-width: 300px;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            overflow-y: auto;
-            padding-right: 0.25rem;
-            transition: transform var(--transition);
-        }
-        .sidebar .section {
-            background: var(--surface);
-            border-radius: var(--radius);
-            padding: 1.25rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            border: 1px solid var(--border);
-        }
-        .sidebar .section h2 {
-            font-size: 1.1rem;
-            margin-bottom: 0.75rem;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        .sidebar .section h3 {
-            font-size: 0.95rem;
-            margin: 0.75rem 0 0.5rem;
-        }
-        .note-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .note-header h1 {
-            font-size: 1.5rem;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .back-link {
-            color: var(--primary);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-        .back-link:hover { text-decoration: underline; }
-
-        /* 表單元素 */
-        form input[type="file"],
-        form input[type="text"],
-        form input[type="url"],
-        form textarea {
-            width: 100%;
-            padding: 0.65rem 0.9rem;
-            border: 1.5px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
-            background: #fafbfc;
-            transition: all var(--transition);
-            outline: none;
-        }
-        form input:focus,
-        form textarea:focus {
-            border-color: var(--primary);
-            background: white;
-            box-shadow: 0 0 0 3px rgba(79,110,247,0.15);
-        }
-        .btn {
-            padding: 0.55rem 1.1rem;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: background var(--transition), box-shadow var(--transition);
-            box-shadow: 0 2px 6px rgba(79,110,247,0.2);
-        }
-        .btn:hover { background: var(--primary-hover); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
-
-        /* 檔案列表 */
-        .file-list {
-            list-style: none;
-            padding: 0;
-            max-height: 220px;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0.6rem;
-            margin-top: 0.5rem;
-            background: #fafbfc;
-        }
-        .file-list li {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.4rem 0;
-            border-bottom: 1px solid #edf2f7;
-        }
-        .file-list li:last-child { border-bottom: none; }
-        .file-actions button {
-            background: none;
-            border: 1px solid var(--border);
-            padding: 0.2rem 0.5rem;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            margin-left: 0.25rem;
-            transition: all var(--transition);
-            color: var(--text-secondary);
-        }
-        .file-actions button:hover { background: #f1f5f9; border-color: #cbd5e0; }
-        .delete-btn { color: #e53e3e; border-color: #fed7d7 !important; }
-        .delete-btn:hover { background: #fff5f5 !important; }
-
-        /* 預覽區塊 */
-        #file-preview {
-            background: #f8fafc;
-            border-radius: 10px;
-            margin: 0.5rem 0;
-            padding: 0.75rem;
-            border: 1px solid var(--border);
-        }
-        #preview-content {
-            max-height: 180px;
-            overflow-y: auto;
-            background: white;
-            padding: 0.6rem;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            white-space: pre-wrap;
-            font-family: monospace;
-        }
-
-        /* 擷取狀態 */
-        #fetch-status { font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-secondary); }
-
-        /* === 右側對話區塊 === */
-        .main-chat {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: var(--surface);
-            border-radius: var(--radius);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            border: 1px solid var(--border);
-            overflow: hidden;
-        }
-        .chat-header {
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid var(--border);
-            font-weight: 600;
-            background: #fafbfc;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .chat-log {
-            flex: 1;
-            padding: 1rem;
-            overflow-y: auto;
-            background: #ffffff;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-        .chat-msg {
-            max-width: 85%;
-            padding: 0.65rem 0.9rem;
-            border-radius: 14px;
-            line-height: 1.55;
-            word-break: break-word;
-            font-size: 0.95rem;
-        }
-        .chat-msg.user {
-            align-self: flex-end;
-            background: #eff6ff;
-            border-bottom-right-radius: 4px;
-            color: #1e3a8a;
-        }
-        .chat-msg.assistant {
-            align-self: flex-start;
-            background: #f8fafc;
-            border-bottom-left-radius: 4px;
-            border: 1px solid #e2e8f0;
-        }
-        /* Markdown 內容樣式 */
-        .chat-msg.assistant p { margin: 0.25rem 0; }
-        .chat-msg.assistant ul, .chat-msg.assistant ol { margin: 0.25rem 0; padding-left: 1.5rem; }
-        .chat-msg.assistant li { margin: 0.1rem 0; }
-        .chat-msg.assistant pre {
-            background: #f1f5f9;
-            padding: 0.6rem;
-            border-radius: 8px;
-            overflow-x: auto;
-            margin: 0.5rem 0;
-            font-size: 0.85rem;
-        }
-        .chat-msg.assistant code {
-            background: #f1f5f9;
-            padding: 0.15rem 0.35rem;
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-        .chat-msg.assistant pre code { background: none; padding: 0; }
-        .chat-msg.assistant blockquote {
-            border-left: 3px solid #cbd5e0;
-            padding-left: 0.75rem;
-            color: #4a5568;
-            margin: 0.5rem 0;
-        }
-        .chat-msg.assistant table {
-            border-collapse: collapse;
-            width: 100%;
-            margin: 0.5rem 0;
-        }
-        .chat-msg.assistant th, .chat-msg.assistant td {
-            border: 1px solid #e2e8f0;
-            padding: 0.3rem 0.6rem;
-            text-align: left;
-        }
-        .chat-msg.assistant th { background: #f8fafc; font-weight: 600; }
-
-        .chat-input-area {
-            padding: 0.75rem;
-            border-top: 1px solid var(--border);
-            background: #fafbfc;
-            display: flex;
-            gap: 0.5rem;
-            align-items: flex-end;
-        }
-        /* 多行輸入框樣式 */
-        #user-input {
-            flex: 1;
-            padding: 0.7rem 1rem;
-            border: 1.5px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            background: white;
-            resize: none;
-            min-height: 44px;
-            max-height: 120px;
-            overflow-y: auto;
-            line-height: 1.4;
-            font-family: inherit;
-        }
-        #user-input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79,110,247,0.15);
-        }
-
-        /* ===== 手機模式 ===== */
-        @media (max-width: 768px) {
-            .app-container {
-                flex-direction: column;
-                height: 100vh;
-                padding: 0;
-                gap: 0;
-            }
-            /* 預設隱藏側邊欄，全屏覆蓋 */
-            .sidebar {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                z-index: 1000;
-                background: var(--bg);
-                padding: 1rem;
-                overflow-y: auto;
-                transform: translateX(-100%);
-                transition: transform 0.3s ease;
-                min-width: unset;
-                box-shadow: 2px 0 20px rgba(0,0,0,0.15);
-            }
-            .sidebar.open {
-                transform: translateX(0);
-            }
-            .main-chat {
-                flex: 1;
-                border-radius: 0;
-                box-shadow: none;
-                border: none;
-                height: 100%;
-                /* 增加底部留白，避免被浮動按鈕遮蓋 */
-                padding-bottom: 70px;
-            }
-            .chat-header {
-                padding: 0.5rem 0.75rem;
-            }
-            /* 對話記錄區域少顯示兩行高度（約 3rem） */
-            .chat-log {
-                max-height: calc(100vh - 180px);
-            }
-            .chat-input-area {
-                position: sticky;
-                bottom: 0;
-                background: #fafbfc;
-            }
-            /* 顯示手機工具切換按鈕，並調整位置 */
-            .mobile-tool-toggle {
-                display: flex;
-                bottom: 1rem;
-                right: 1rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/theme.css?v=2">
 </head>
-<body>
+<body class="workspace-page">
+    <header class="workspace-header">
+        <div class="workspace-brand"><span class="brand-mark" aria-hidden="true">N</span><span class="wordmark">mynotebooklm</span><span class="header-divider"></span><h1><?= htmlspecialchars($note) ?></h1></div>
+        <a href="index.php" class="back-link">← 筆記列表</a>
+    </header>
     <div class="app-container">
         <!-- 左側：工具與檔案管理 -->
         <div class="sidebar" id="sidebar">
             <!-- 手機關閉按鈕 -->
-            <button onclick="closeSidebar()" style="display:none; align-self:flex-end; background:none; border:none; font-size:1.5rem; cursor:pointer;" id="close-sidebar-btn">✕</button>
-
-            <div class="section note-header">
-                <h1>📝 <?= htmlspecialchars($note) ?></h1>
-                <a href="index.php" class="back-link">← 返回</a>
-            </div>
+            <button onclick="closeSidebar()" style="display:none; align-self:flex-end; background:none; border:none; font-size:1.5rem; cursor:pointer;" id="close-sidebar-btn" aria-label="關閉來源面板">✕</button>
+            <div class="source-tools">
+                <div class="panel-heading"><div class="eyebrow">SOURCES</div><h2>來源文件</h2><p>管理研究資料與筆記文件</p></div>
 
             <!-- 檔案管理區塊 -->
             <div class="section">
-                <h2>📄 文件管理</h2>
-                <h3>上傳 .txt 檔案</h3>
+                <h2>現有文件</h2>
+                <ul class="file-list" id="file-list"><li>載入中...</li></ul>
+            </div>
+            <div class="section add-sources">
+                <h2>新增來源</h2>
+                <details open><summary>上傳 TXT 文件</summary>
                 <form id="upload-form">
                     <input type="file" name="file" accept=".txt">
                     <button type="submit" class="btn">上傳</button>
-                </form>
-
-                <h3>貼上文字</h3>
+                </form></details>
+                <details><summary>貼上文字</summary>
                 <form id="paste-form">
                     <textarea name="text" placeholder="在此貼上文字內容..." rows="4"></textarea>
                     <button type="submit" class="btn">新增筆記文件</button>
-                </form>
+                </form></details>
 
                 <!-- 預覽區塊 -->
-                <div id="file-preview" style="display:none;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <strong id="preview-title"></strong>
-                        <button onclick="document.getElementById('file-preview').style.display='none'" style="background:none; border:none; cursor:pointer; font-size:1.2rem;">✖</button>
-                    </div>
-                    <pre id="preview-content"></pre>
-                </div>
-
-                <h3>現有文件</h3>
-                <ul class="file-list" id="file-list">
-                    <li>載入中...</li>
-                </ul>
             </div>
 
             <!-- 從網址建立筆記 -->
             <div class="section">
-                <h2>🌐 從網址建立筆記</h2>
+                <h2>從網址建立筆記</h2>
                 <p style="font-size:0.85rem; color:#6b7280;">貼上網址，AI 會自動抓取內容並整理成筆記文件。</p>
                 <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
                     <input type="url" id="fetch-url" placeholder="https://..." style="flex:1;">
@@ -442,8 +72,19 @@ $urls = $fm->getUrls($note);
             </div>
 
 
-<div class="section">
-    <h2>🔗 分享設定</h2>
+</div>
+<div class="inspector">
+    <div class="panel-heading"><div class="eyebrow">READER</div><h2>文件預覽</h2><p>閱讀原始來源與整理後的筆記</p></div>
+    <div class="preview-wrap">
+                <div id="file-preview" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong id="preview-title"></strong>
+                        <button onclick="document.getElementById('file-preview').style.display='none'" style="background:none; border:none; cursor:pointer; font-size:1.2rem;" aria-label="關閉文件預覽">✖</button>
+                    </div>
+                    <pre id="preview-content"></pre>
+                </div><div class="preview-empty"><span aria-hidden="true">▤</span><strong>選擇來源文件</strong><p>點擊左側文件的預覽按鈕，即可在這裡閱讀內容。</p></div></div>
+<div class="section share-section">
+    <h2>分享設定</h2>
     <p style="font-size:0.85rem; color:#6b7280;" id="share-status-text">載入中...</p>
     <div style="margin-top:0.5rem;">
         <button id="toggle-share-btn" class="btn">啟用分享</button>
@@ -463,51 +104,56 @@ $urls = $fm->getUrls($note);
 
 
         </div>
+        </div>
 
-        <!-- 右側：對話區塊 -->
+        <!-- 中央：對話區塊 -->
         <div class="main-chat">
             <div class="chat-header">
-                <span>💬 AI 問答</span>
-                <button id="clear-btn" class="btn" style="padding:0.3rem 0.8rem; font-size:0.8rem;">清除對話</button>
+                <div class="chat-title"><div class="eyebrow">AI WORKSPACE</div><h2>AI 問答</h2><p>根據筆記來源探索與整理知識</p></div>
+                <div class="chat-header-actions"><button class="mobile-tool-toggle" id="tool-toggle-btn" onclick="toggleSidebar()" aria-controls="sidebar" aria-expanded="false">☰ 來源</button><button id="clear-btn" class="btn" style="padding:0.3rem 0.8rem; font-size:0.8rem;">清除對話</button></div>
             </div>
-            <div class="chat-log" id="chat-log"></div>
+            <div class="chat-log" id="chat-log" role="log" aria-label="AI 對話紀錄"></div>
             <div class="chat-input-area">
-                <textarea id="user-input" rows="1" placeholder="輸入問題，基於筆記內容回答...（Shift+Enter 換行）"></textarea>
-                <button id="send-btn" class="btn">發送</button>
+                <textarea id="user-input" aria-label="輸入問題" rows="1" placeholder="輸入問題，基於筆記內容回答...（Shift+Enter 換行）"></textarea>
+                <button id="send-btn" class="btn">發送 <span aria-hidden="true">↑</span></button>
             </div>
         </div>
     </div>
 
     <!-- 手機浮動工具按鈕 -->
-    <button class="mobile-tool-toggle" id="tool-toggle-btn" onclick="toggleSidebar()">📋</button>
+    <button class="drawer-backdrop" type="button" aria-label="關閉來源面板" onclick="closeSidebar()"></button>
 
     <script>
-        // ----- 手機工具欄切換 -----
+        // ----- 響應式來源面板：僅 UI 操作 -----
         const sidebar = document.getElementById('sidebar');
-        const toggleBtn = document.getElementById('tool-toggle-btn');
         const closeBtn = document.getElementById('close-sidebar-btn');
-
+        const toggleBtn = document.getElementById('tool-toggle-btn');
+        const drawerMedia = window.matchMedia('(max-width: 900px)');
         function openSidebar() {
+            if (!drawerMedia.matches) return;
             sidebar.classList.add('open');
-            if (closeBtn) closeBtn.style.display = 'block';
+            sidebar.inert = false;
+            document.body.classList.add('drawer-open');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            closeBtn.focus();
         }
         function closeSidebar() {
             sidebar.classList.remove('open');
-            if (closeBtn) closeBtn.style.display = 'none';
+            document.body.classList.remove('drawer-open');
+            sidebar.inert = drawerMedia.matches;
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            if (drawerMedia.matches) toggleBtn.focus();
         }
-        function toggleSidebar() {
-            if (sidebar.classList.contains('open')) {
-                closeSidebar();
-            } else {
-                openSidebar();
-            }
-        }
-        // 手機模式下點擊側邊欄內部連結時自動關閉（可選）
-        sidebar.addEventListener('click', function(e) {
-            if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') {
-                // 稍微延遲關閉，讓操作先觸發
-                setTimeout(closeSidebar, 300);
-            }
+        function toggleSidebar() { sidebar.classList.contains('open') ? closeSidebar() : openSidebar(); }
+        sidebar.inert = drawerMedia.matches;
+        drawerMedia.addEventListener('change', () => {
+            sidebar.classList.remove('open');
+            document.body.classList.remove('drawer-open');
+            sidebar.inert = drawerMedia.matches;
+            toggleBtn.setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && sidebar.classList.contains('open')) closeSidebar();
         });
 
         // ---------- Markdown 轉換 ----------
@@ -713,12 +359,14 @@ $urls = $fm->getUrls($note);
                 const previewBtn = document.createElement('button');
                 previewBtn.textContent = '👁️';
                 previewBtn.title = '預覽';
+                previewBtn.setAttribute('aria-label', '預覽 ' + file);
                 previewBtn.addEventListener('click', () => previewFile(file));
                 actions.appendChild(previewBtn);
 
                 const rewriteBtn = document.createElement('button');
                 rewriteBtn.textContent = '🤖';
                 rewriteBtn.title = 'AI 重寫';
+                rewriteBtn.setAttribute('aria-label', 'AI 重寫 ' + file);
                 rewriteBtn.addEventListener('click', () => {
                     if (!confirm(`確定請 AI 重新整理「${file}」？\n原始檔案不受影響，會另存新檔。`)) return;
                     rewriteFile(file);
@@ -729,6 +377,7 @@ $urls = $fm->getUrls($note);
                 deleteBtn.className = 'delete-btn';
                 deleteBtn.textContent = '🗑️';
                 deleteBtn.title = '刪除';
+                deleteBtn.setAttribute('aria-label', '刪除 ' + file);
                 deleteBtn.addEventListener('click', () => {
                     if (!confirm(`確定刪除「${file}」？`)) return;
                     deleteFile(file);
@@ -752,6 +401,7 @@ $urls = $fm->getUrls($note);
                 document.getElementById('preview-title').textContent = filename;
                 document.getElementById('preview-content').textContent = data.content;
                 document.getElementById('file-preview').style.display = 'block';
+                if (window.matchMedia('(max-width: 1200px)').matches) document.getElementById('file-preview').scrollIntoView({block: 'nearest'});
             } catch (e) {
                 alert('預覽失敗：' + e.message);
             }
